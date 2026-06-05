@@ -1,0 +1,98 @@
+#include <stdio.h>
+
+#define TAM 10
+#define NAVIO 3
+#define HABIL 5 // tamanho das matrizes de habilidade
+
+// Função para aplicar uma habilidade ao tabuleiro
+void aplicarHabilidade(int tabuleiro[TAM][TAM], int habilidade[HABIL][HABIL], int origemLinha, int origemColuna) {
+    int offset = HABIL / 2; // centro da matriz de habilidade
+
+    for (int i = 0; i < HABIL; i++) {
+        for (int j = 0; j < HABIL; j++) {
+            if (habilidade[i][j] == 1) {
+                int linha = origemLinha + (i - offset);
+                int coluna = origemColuna + (j - offset);
+
+                // valida limites
+                if (linha >= 0 && linha < TAM && coluna >= 0 && coluna < TAM) {
+                    if (tabuleiro[linha][coluna] == 0) {
+                        tabuleiro[linha][coluna] = 5; // marca área de efeito
+                    }
+                }
+            }
+        }
+    }
+}
+
+int main() {
+    int tabuleiro[TAM][TAM];
+
+    // Inicializa tabuleiro com água
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            tabuleiro[i][j] = 0;
+        }
+    }
+
+    // Posiciona um navio horizontal
+    for (int i = 0; i < NAVIO; i++) {
+        tabuleiro[2][4 + i] = 3;
+    }
+
+    // Posiciona um navio vertical
+    for (int i = 0; i < NAVIO; i++) {
+        tabuleiro[6 + i][7] = 3;
+    }
+
+    // -----------------------------
+    // Matrizes de habilidades
+    // -----------------------------
+    int cone[HABIL][HABIL];
+    int cruz[HABIL][HABIL];
+    int octaedro[HABIL][HABIL];
+
+    // Cone (aponta para baixo)
+    for (int i = 0; i < HABIL; i++) {
+        for (int j = 0; j < HABIL; j++) {
+            cone[i][j] = (j >= HABIL/2 - i && j <= HABIL/2 + i) ? 1 : 0;
+        }
+    }
+
+    // Cruz
+    for (int i = 0; i < HABIL; i++) {
+        for (int j = 0; j < HABIL; j++) {
+            cruz[i][j] = (i == HABIL/2 || j == HABIL/2) ? 1 : 0;
+        }
+    }
+
+    // Octaedro (losango)
+    for (int i = 0; i < HABIL; i++) {
+        for (int j = 0; j < HABIL; j++) {
+            int dist = abs(i - HABIL/2) + abs(j - HABIL/2);
+            octaedro[i][j] = (dist <= HABIL/2) ? 1 : 0;
+        }
+    }
+
+    // -----------------------------
+    // Aplicar habilidades no tabuleiro
+    // -----------------------------
+    aplicarHabilidade(tabuleiro, cone, 1, 1);      // cone no canto superior esquerdo
+    aplicarHabilidade(tabuleiro, cruz, 5, 5);      // cruz no centro
+    aplicarHabilidade(tabuleiro, octaedro, 8, 8);  // octaedro no canto inferior direito
+
+    // -----------------------------
+    // Exibir tabuleiro
+    // -----------------------------
+    printf("Tabuleiro com habilidades:\n\n");
+    for (int i = 0; i < TAM; i++) {
+        for (int j = 0; j < TAM; j++) {
+            if (tabuleiro[i][j] == 0) printf("~ ");   // água
+            else if (tabuleiro[i][j] == 3) printf("N "); // navio
+            else if (tabuleiro[i][j] == 5) printf("* "); // área de efeito
+        }
+        printf("\n");
+    }
+
+    return 0;
+}
